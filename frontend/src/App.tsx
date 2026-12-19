@@ -10,6 +10,8 @@ import { QuestionsPage } from './pages/QuestionsPage';
 import { QuestionDetailPage } from './pages/QuestionDetailPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { AIInsightsPage } from './pages/AIInsightsPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { SimilarityLab } from './pages/SimilarityLab';
 import { SettingsPage } from './pages/SettingsPage';
 
 function AppRoutes() {
@@ -36,6 +38,7 @@ function AppRoutes() {
         <Route path="/questions/:slug" element={<QuestionDetailPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/insights" element={<AIInsightsPage />} />
+        {DEMO&&<Route path="/lab" element={<SimilarityLab />} />}
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -44,6 +47,7 @@ function AppRoutes() {
 }
 
 export function App() {
+  if(window.location.pathname.replace(/\/$/,'')==='/privacy')return <PrivacyPage />;
   const Router=DEMO?HashRouter:BrowserRouter;
   return (
     <Router>

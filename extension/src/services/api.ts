@@ -31,6 +31,7 @@ export async function apiRequest<T>(
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
     headers,
+    signal: options.signal || AbortSignal.timeout(90000),
   });
 
   if (!response.ok) {

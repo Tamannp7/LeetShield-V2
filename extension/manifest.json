@@ -1,16 +1,15 @@
 {
   "manifest_version": 3,
   "name": "LeetShield",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Track your LeetCode submissions and detect duplicate or similar code.",
   "permissions": [
     "storage",
-    "activeTab",
     "alarms"
   ],
   "host_permissions": [
     "https://leetcode.com/*",
-    "http://localhost:5000/*"
+    "https://leetshield-v2-backend.onrender.com/*"
   ],
   "background": {
     "service_worker": "background.js",
@@ -39,6 +38,20 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "LeetShield"
+    "default_title": "LeetShield",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "minimum_chrome_version": "114",
+  "homepage_url": "https://leet-shield-v2.vercel.app/",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   }
 }

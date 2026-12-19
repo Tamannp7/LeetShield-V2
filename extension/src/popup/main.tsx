@@ -8,7 +8,7 @@ import {
   CheckCircle2,
   LogOut,
 } from 'lucide-react';
-import { getAuthState, setAuthState, clearAuthState } from '../services/storage';
+import { getAuthState, setAuthState, clearAuthState, DEFAULT_DASHBOARD_URL } from '../services/storage';
 import { fetchExtensionStatus, apiRequest } from '../services/api';
 
 interface StatusData {
@@ -29,8 +29,9 @@ function Popup() {
   const [error, setError] = useState<string | null>(null);
   const [tokenInput, setTokenInput] = useState('');
   const [usernameInput, setUsernameInput] = useState('');
+  const [consent, setConsent] = useState(false);
   const [hasToken, setHasToken] = useState(false);
-  const [dashboardUrl, setDashboardUrl] = useState('http://localhost:5173');
+  const [dashboardUrl, setDashboardUrl] = useState(DEFAULT_DASHBOARD_URL);
   const [status, setStatus] = useState<StatusData | null>(null);
 
   async function loadStatus() {
@@ -39,7 +40,7 @@ function Popup() {
     try {
       const auth = await getAuthState();
       setDashboardUrl(auth.dashboardUrl);
-      if (!auth.token) {
+      if (!auth.token || !auth.consent) {
         setHasToken(false);
         setStatus(null);
         setLoading(false);
@@ -52,6 +53,7 @@ function Popup() {
       const data = await fetchExtensionStatus();
       setStatus(data);
     } catch (err) {
+      if ((err as {status?: number}).status === 401) { await clearAuthState(); setHasToken(false); setStatus(null); }
       setError(err instanceof Error ? err.message : 'Failed to load status');
     } finally {
       setLoading(false);
@@ -64,18 +66,19 @@ function Popup() {
 
   async function handleConnect(e: React.FormEvent) {
     e.preventDefault();
-    if (!tokenInput.trim()) return;
+    if (!tokenInput.trim() || !consent) return;
     setLoading(true);
     setError(null);
     try {
-      await setAuthState({ token: tokenInput.trim() });
+      await setAuthState({ token: tokenInput.trim(), consent: false, accountId: null });
       const connection=await apiRequest<{accountId:string}>('/extension/connect', {
         method: 'POST',
         body: JSON.stringify({
           leetcodeUsername: usernameInput.trim() || undefined,
         }),
       });
-      await setAuthState({accountId:connection.accountId});
+      await setAuthState({accountId:connection.accountId, consent: true});
+      setTokenInput('');
       await chrome.runtime.sendMessage({ type: 'LEETSHIELD_FLUSH_QUEUE' });
       await loadStatus();
     } catch (err) {
@@ -86,8 +89,12 @@ function Popup() {
   }
 
   async function handleDisconnect() {
+    const auth = await getAuthState();
+    await setAuthState({consent:false});
     try{await apiRequest('/extension/disconnect',{method:'POST'});}catch{/* local credentials still cleared */}
+    if(auth.accountId) await chrome.storage.local.remove('pendingSubmissions:'+auth.accountId);
     await clearAuthState();
+    setConsent(false);
     setHasToken(false);
     setStatus(null);
   }
@@ -174,7 +181,7 @@ function Popup() {
       {!loading && !hasToken && (
         <form onSubmit={handleConnect} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>
-            Paste your LeetShield API token from Settings to connect this extension.
+            Open your dashboard, sign in, then copy your connection token from Settings.
           </p>
           <input
             type="password"
@@ -204,7 +211,16 @@ function Popup() {
               fontSize: 12,
             }}
           />
+          <div style={{fontSize:12,color:'#cbd5e1',lineHeight:1.5}}>
+            <label style={{display:'flex',gap:8,alignItems:'flex-start'}}>
+              <input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required />
+              <span>I agree to capture my LeetCode submissions, including submitted code, problem, language, verdict and timestamps, and sync them to my LeetShield account. Pending submissions may be stored locally until synced.</span>
+            </label>
+            <a href={DEFAULT_DASHBOARD_URL+'/privacy'} target="_blank" rel="noreferrer" style={{color:'#c4b5fd'}}>Privacy policy</a>
+          </div>
+          <button type="button" onClick={openDashboard} style={{color:'#c4b5fd',background:'none',border:'none',cursor:'pointer'}}>Open LeetShield dashboard</button>
           <button
+            disabled={!consent || !tokenInput.trim()}
             type="submit"
             style={{
               background: '#7c3aed',

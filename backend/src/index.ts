@@ -13,11 +13,13 @@ import analyticsRoutes from './routes/analyticsRoutes';
 import aiRoutes from './routes/aiRoutes';
 
 const app = express();
+app.set('trust proxy',env.trustProxyHops);
+app.disable('x-powered-by');
 
 app.use(helmet());
 app.use(
   cors({
-    origin: [env.frontendUrl, /^chrome-extension:\/\//],
+    origin: [env.frontendUrl, env.extensionId ? 'chrome-extension://'+env.extensionId : /^chrome-extension:\/\/[a-p]{32}$/],
     credentials: true,
   })
 );
@@ -30,6 +32,10 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 app.use('/api', apiLimiter);
+app.use(['/api/auth/login','/api/auth/register'],rateLimit({
+ windowMs:15*60*1000,max:20,standardHeaders:true,legacyHeaders:false,
+ message:{error:'Too many authentication attempts; please try again later.'}
+}));
 
 app.get('/api/health', (_req, res) => {
   res.json({

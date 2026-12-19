@@ -38,8 +38,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const data = await apiFetch<{ user: User }>('/auth/me');
       setUser(data.user);
-    } catch {
-      setStoredToken(null);
+    } catch (error) {
+      if((error as {status?:number}).status===401)setStoredToken(null);
       setUser(null);
     } finally {
       setLoading(false);

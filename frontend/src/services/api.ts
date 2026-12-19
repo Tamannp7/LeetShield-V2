@@ -1,5 +1,5 @@
 import { DEMO,demoApi } from './demo';
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://leetshield-v2-backend.onrender.com/api' : 'http://localhost:5000/api')).replace(/\/$/,'');
 
 export function getStoredToken(): string | null {
   return localStorage.getItem('leetshield_token');
@@ -25,14 +25,13 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+  let res: Response;
+  try { res = await fetch(`${API_BASE}${path}`, {...options,headers,signal:options.signal||AbortSignal.timeout(90000)}); }
+  catch { throw new Error('Could not reach LeetShield. The hosted server may be waking up; please retry in a minute.'); }
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `Request failed (${res.status})`);
+    throw Object.assign(new Error(body.error || `Request failed (${res.status})`),{status:res.status});
   }
 
   return res.json() as Promise<T>;

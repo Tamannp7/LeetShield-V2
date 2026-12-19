@@ -1,68 +1,38 @@
-# LeetShield v2
-Personal LeetCode submission history, originality analytics, and solution comparison.
+# LeetShield v1.1 release candidate
+Personal LeetCode submission tracking, lexical similarity classification and practice analytics. Frontend: React / Vite / TypeScript; backend: Express / MongoDB; Chrome Manifest V3 extension.
 
-## Architecture
-- **extension/** — Chrome Manifest V3 extension. Observes successful LeetCode submit responses and attempts submission-detail retrieval; stores account-scoped retry queues.
-- **backend/** — TypeScript / Express / MongoDB, bcrypt JWT authentication, deterministic comparison and optional server-side Gemini.
-- **frontend/** — React / TypeScript dashboard: overview, UTC activity heatmap, question history, side-by-side comparisons, paginated history, insights and settings.
-- **docs/** — Verification, migration, deployment and limitations.
+## Public distribution
+Read [docs/PUBLIC_RELEASE.md](docs/PUBLIC_RELEASE.md) first. Public installation requires a Chrome Web Store listing, not direct ZIP distribution to end users. The operator uploads a compiled extension package once. This archive includes source, not deployment credentials.
 
-## Quick start (Windows PowerShell)
-Install Node.js 22+, Chrome, and start MongoDB (local service or Atlas). Extract this archive.
-Open the project folder in VS Code, then run in three terminals.
-
-Backend:
-```powershell
+## Run locally
+```
 cd backend
 npm ci
-Copy-Item .env.example .env
-# Edit .env: MONGODB_URI, JWT_SECRET; optional GEMINI_API_KEY
+# Copy .env.example to .env, set MongoDB URI and a development JWT secret
 npm run dev
 ```
-Backend health: http://localhost:5000/api/health
-
-Frontend:
-```powershell
+In a second terminal:
+```
 cd frontend
 npm ci
-Copy-Item .env.example .env
 npm run dev
 ```
-Dashboard: http://localhost:5173
+Open /demo for isolated sample analytics and the local similarity lab. Local frontend uses localhost unless VITE_API_URL overrides it. The production Chrome extension intentionally targets the deployed API and dashboard, not localhost.
 
-Chrome extension:
-```powershell
-cd extension
+Build production:
+```
+cd backend
 npm ci
 npm run build
-```
-1. Open chrome://extensions and enable Developer mode.
-2. Load unpacked → choose **extension/dist**.
-3. Register in the dashboard. Go to Settings and copy the connection token.
-4. Open LeetShield's Chrome popup, paste the token and connect.
-5. Open a LeetCode problem and submit a solution; check history and the popup.
-  If code or exact time is unavailable, the attempt is retained as such. Open the submission detail page to retry retrieval.
-6. Select a question, then compare attempts in the same language. Code is sent to Gemini only when the user requests a comparison and the backend has a key.
-
-## Optional Docker Compose (local development)
-Create root .env with JWT_SECRET (random 32+ chars) and optionally GEMINI_API_KEY. Run `docker compose up --build`. MongoDB is internal to Compose. This is a local setup, not a deployed public service.
-The extension still loads through Chrome. See docs for hosted deployment requirements.
-
-## Validation
-```powershell
-cd backend
 npm test
-npm run build
 cd ../frontend
-npm run typecheck
+npm ci
 npm run build
 cd ../extension
+npm ci
 npm test
 ```
-Backend tests include HTTP integration with in-memory model doubles; extension tests run built scripts in simulated Chrome/DOM contexts.
+The extension dist folder is a compiled Chrome MV3 package. It must be signed/distributed through Chrome Web Store for normal public installs.
 
-## Existing MongoDB database
-Back up the database and stop the backend/extension sync first. From backend, run `npm run reclassify` (guard only), then `npm run reclassify -- --apply` if you want to recalculate old classifications and invalidate old AI caches. Old capture-time records cannot be reconstructed as original submission times; they are excluded from dated analytics until verified. This migration is not needed for a new database.
-
-## Limits
-Similarity is a lexical heuristic, not proof of copying, equivalent algorithms or plagiarism. Conservative token normalization can still miss equivalent formatting in whitespace-sensitive or unsupported syntax. LeetCode's internal response and DOM formats may change; live Chrome/LeetCode testing must confirm behavior. Gemini is optional and no semantic analysis is claimed without it.
+## Limitations
+Lexical similarity is not semantic equivalence or plagiarism proof. Capturing LeetCode submissions is best-effort and can break with upstream page/API changes. Demo data is clearly labeled synthetic and never written into the live database. Current cloud deployment, store approval and actual browser integration remain external verification steps. See docs/PUBLIC_RELEASE.md.

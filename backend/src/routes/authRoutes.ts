@@ -15,14 +15,14 @@ const router = Router();
 
 const registerSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(8, 'Password must be at least 8 characters').max(72),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(72).refine(value=>Buffer.byteLength(value,'utf8')<=72,'Password must be at most 72 UTF-8 bytes'),
   name: z.string().min(2).max(80),
   leetcodeUsername: z.string().min(1).max(60).optional(),
 });
 
 const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(1),
+  password: z.string().min(1).max(72).refine(value=>Buffer.byteLength(value,'utf8')<=72,'Invalid password length'),
 });
 
 const updateProfileSchema = z.object({

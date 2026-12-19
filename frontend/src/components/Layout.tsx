@@ -11,7 +11,7 @@ import {
   Settings,
   LogOut,
   CircleDot,
-  Puzzle,
+  Puzzle, FlaskConical,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
@@ -21,6 +21,7 @@ const navItems = [
   { to: '/questions', label: 'Questions', icon: Code2 },
   { to: '/history', label: 'Submission history', icon: History },
   { to: '/insights', label: 'AI insights', icon: Sparkles },
+  ...(DEMO?[{to:'/lab',label:'Similarity lab',icon:FlaskConical}]:[]),
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -84,7 +85,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div></div>
       </aside>
 
-      <main className="flex-1 min-w-0"><div className="border-b border-[#222b40] px-5 md:px-8 py-4 flex flex-wrap items-center justify-between gap-3"><div className="flex gap-3 items-center"><div className="text-sm text-slate-400">Personal practice analytics</div>{!DEMO&&<button className="md:hidden text-slate-400" onClick={logout} aria-label="Log out"><LogOut size={16}/></button>}</div>{DEMO?<div className="rounded-full bg-amber-400/10 border border-amber-400/25 px-3 py-1 text-xs text-amber-200">Preview · sample data · no live API</div>:<div className="text-xs text-slate-400">UTC activity timeline</div>}</div><div className="p-5 md:p-8">{children}</div></main>
+      <main className="flex-1 min-w-0"><div className="border-b border-[#222b40] px-5 md:px-8 py-4 flex flex-wrap items-center justify-between gap-3"><div className="flex gap-3 items-center"><div className="text-sm text-slate-400">Personal practice analytics</div>{!DEMO&&<button className="md:hidden text-slate-400" onClick={logout} aria-label="Log out"><LogOut size={16}/></button>}</div>{DEMO?<div className="rounded-full bg-amber-400/10 border border-amber-400/25 px-3 py-1 text-xs text-amber-200">Preview · sample data · no live API <a href="/" className="ml-3 underline text-white">Exit demo</a></div>:<div className="text-xs text-slate-400">UTC activity timeline</div>}</div><div className="p-5 md:p-8">{children}</div></main>
     </div>
   );
 }
