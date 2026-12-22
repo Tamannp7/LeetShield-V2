@@ -1,6 +1,7 @@
 import { DEMO } from '../services/demo';
 import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { ExtensionDownload } from '../components/ExtensionDownload';
 import { apiFetch, getStoredToken } from '../services/api';
 
 export function SettingsPage() {
@@ -11,8 +12,6 @@ export function SettingsPage() {
   const [message, setMessage] = useState<string | null>(null);
 
   const token = getStoredToken() || '';
-  const storeUrl = import.meta.env.VITE_EXTENSION_STORE_URL;
-  const hasStore = typeof storeUrl==='string' && /^https:\/\/chromewebstore\.google\.com\/detail\//.test(storeUrl);
   if(DEMO)return <div className="panel p-6 max-w-2xl space-y-3"><h1 className="page-title">Settings preview</h1><p className="text-slate-400 text-sm">The live dashboard lets you manage your profile, connect the Chrome extension, and delete stored data. Account changes are disabled in this sample preview.</p><div className="control">Name: {user?.name}</div><div className="control">LeetCode: {user?.leetcodeUsername}</div></div>;
 
   async function handleSave(e: React.FormEvent) {
@@ -80,7 +79,7 @@ export function SettingsPage() {
 
       <div className="rounded-xl bg-[#111424] border border-[#1f243d] p-5 space-y-2">
         <h2 className="text-sm font-medium text-slate-200">Chrome Extension Connection</h2>
-        {hasStore?<a href={storeUrl} target="_blank" rel="noreferrer" className="primary-button inline-block">Install from Chrome Web Store</a>:<p className="text-xs text-amber-200">The public Chrome Web Store listing is pending. The interactive demo is available without installation.</p>}
+        <ExtensionDownload />
         <p className="text-xs text-slate-400">Install, open the extension, paste your own connection token, approve capture and refresh LeetCode.</p>
         <a href="/privacy" className="text-xs text-violet-300 underline">Privacy policy</a>
         <p className="text-xs text-slate-400">
