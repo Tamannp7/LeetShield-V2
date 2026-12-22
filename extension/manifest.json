@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "LeetShield",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Track your LeetCode submissions and detect duplicate or similar code.",
   "permissions": [
     "storage",
-    "alarms"
+    "alarms",
+    "webRequest"
   ],
   "host_permissions": [
     "https://leetcode.com/*",
@@ -21,19 +22,10 @@
         "https://leetcode.com/*"
       ],
       "js": [
-        "bridge.js"
-      ],
-      "run_at": "document_start",
-      "world": "MAIN"
-    },
-    {
-      "matches": [
-        "https://leetcode.com/*"
-      ],
-      "js": [
         "content.js"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "world": "ISOLATED"
     }
   ],
   "action": {

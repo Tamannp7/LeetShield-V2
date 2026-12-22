@@ -1,3 +1,4 @@
+import './passive';
 import { sendSubmission, SubmissionPayload } from '../services/api';
 import { getAuthState } from '../services/storage';
 

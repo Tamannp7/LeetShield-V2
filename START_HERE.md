@@ -1,4 +1,4 @@
-# LeetShield v1.1 — Complete package
+# LeetShield v1.1.1 — Complete package
 
 This package contains the entire frontend, backend, Chrome extension sources,
 the already-built Chrome extension, store submission ZIP, Docker deployment
@@ -21,7 +21,7 @@ for end users once Chrome Web Store listing approval is complete.
 ## Public release
 Read docs/PUBLIC_RELEASE.md for GitHub/Vercel/Render instructions, privacy
 disclosures, and store publishing checklist. The one-time developer upload
-package is release-assets/LeetShield_Chrome_Web_Store_v1.1.0.zip. Upload it
+package is release-assets/LeetShield_Chrome_Web_Store_v1.1.1.zip. Upload it
 to your Chrome Web Store developer account, not the complete project ZIP.
 No actual store approval or redeployment is claimed here.
 
@@ -30,6 +30,5 @@ See README.md. Install dependencies using each package's npm commands.
 No node_modules, credentials or .env files are included. Configure your
 own environment variables from the .env.example files.
 
-Validation: 21 automated tests and all 3 production builds passed on the
-integrated revision. Actual Chrome installation, LeetCode capture,
+Validation: 5 extension tests and its production build passed for v1.1.1. The frontend and backend are unchanged from v1.1. Actual Chrome installation, LeetCode capture,
 hosted database integration and Chrome Store approval remain pending.
